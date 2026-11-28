@@ -1,4 +1,5 @@
 import itertools
+import sys
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
@@ -29,6 +30,12 @@ def get_broadcasts(base_url: str) -> dict:
     r = requests.get(url)
     r.raise_for_status()
     return r.json()
+
+
+def find_missing_subscriptions(broadcast_data: dict, subscriptions: list[dict[str, str]]) -> list[str]:
+    """Return titles of configured subscriptions that match no broadcast (i.e. possibly outdated)."""
+    available = {b["title"] for day in broadcast_data for b in day["broadcasts"]}
+    return [s["title"] for s in subscriptions if s["title"] not in available]
 
 
 def get_subscriptions(broadcast_data: dict, subscriptions: list[dict[str, str]]) -> Iterable[Subscription]:
@@ -78,5 +85,7 @@ def get_download_tasks(
     base_url: str, stream_base_url: str, subscriptions: list[dict[str, str]]
 ) -> Iterable[DownloadTask]:
     broadcasts = get_broadcasts(base_url)
+    for title in find_missing_subscriptions(broadcasts, subscriptions):
+        print(f"WARNING: subscription '{title}' matches no broadcast, it might be outdated", file=sys.stderr)
     tasks = (get_streams(base_url, task, stream_base_url) for task in get_subscriptions(broadcasts, subscriptions))
     return itertools.chain.from_iterable(tasks)
