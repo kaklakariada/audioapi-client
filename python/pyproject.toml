@@ -1,16 +1,21 @@
-[tool.poetry]
+[project]
 name = "audioapi-client"
 version = "0.1.0"
 description = "Client for Audio API"
-authors = ["kaklakariada <kaklakariada@users.noreply.github.com>"]
-license = "GPL"
+authors = [{ name = "kaklakariada", email = "kaklakariada@users.noreply.github.com" }]
+license = "GPL-3.0-only"
 readme = "../README.md"
-packages = [{include = "audioapi_client"}]
+requires-python = ">=3.14,<4.0"
+dependencies = [
+    "requests (>=2.34.2,<3.0.0)",
+    "tqdm (>=4.70.1,<5.0.0)",
+]
 
-[tool.poetry.dependencies]
-python = "^3.14"
-requests = "^2.34.2"
-tqdm = "^4.70.1"
+[project.scripts]
+download = "audioapi_client.main:main"
+
+[tool.poetry]
+packages = [{include = "audioapi_client"}]
 
 [tool.poetry.group.dev.dependencies]
 types-requests = "^2.33.0.20261030"
@@ -24,9 +29,6 @@ pytest = "^9.2.0"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
-
-[tool.poetry.scripts]
-download = "audioapi_client.main:main"
 
 [tool.black]
 line-length = 120

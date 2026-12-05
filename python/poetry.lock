@@ -1065,5 +1065,5 @@ python-discovery = ">=1.6.1"
 
 [metadata]
 lock-version = "2.1"
-python-versions = "^3.14"
-content-hash = "8ad793f80576f8f347d6f7457a1a1535de9a6727881ee9c2a83d975f58978763"
+python-versions = ">=3.14,<4.0"
+content-hash = "10aa95657ab2349a622b34a96a24d7408605b8231343c80d30d520415fb1fb55"

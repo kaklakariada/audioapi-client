@@ -24,6 +24,9 @@ jobs:
         python-version: "3.14"
         cache: poetry
         
+    - name: Check Poetry configuration
+      run: cd python && poetry check --strict
+
     - name: Install dependencies
       run: cd python && poetry install
 
