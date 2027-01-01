@@ -1,4 +1,5 @@
 import itertools
+import re
 import sys
 from pathlib import Path
 from typing import Iterable, NamedTuple
@@ -34,18 +35,32 @@ def get_broadcasts(base_url: str) -> dict:
 
 def find_missing_subscriptions(broadcast_data: dict, subscriptions: list[dict[str, str]]) -> list[str]:
     """Return titles of configured subscriptions that match no broadcast (i.e. possibly outdated)."""
-    available = {b["title"] for day in broadcast_data for b in day["broadcasts"]}
-    return [s["title"] for s in subscriptions if s["title"] not in available]
+    available_titles = {b["title"] for day in broadcast_data for b in day["broadcasts"]}
+    return [
+        subscription.get("title", subscription.get("titleRegex", ""))
+        for subscription in subscriptions
+        if not any(matches_subscription(subscription, title) for title in available_titles)
+    ]
+
+
+def matches_subscription(subscription: dict[str, str], title: str) -> bool:
+    if "titleRegex" in subscription and re.fullmatch(subscription["titleRegex"], title):
+        return True
+    return subscription.get("title") == title
 
 
 def get_subscriptions(broadcast_data: dict, subscriptions: list[dict[str, str]]) -> Iterable[Subscription]:
-    subscription_target_folders: dict[str, Path] = {
-        subscription["title"]: Path(subscription["targetFolder"]) for subscription in subscriptions
-    }
     broadcasts_per_day = (day["broadcasts"] for day in broadcast_data)
     broadcasts = itertools.chain.from_iterable(broadcasts_per_day)
-    subscribed_broadcasts = (b for b in broadcasts if b["title"] in subscription_target_folders)
-    return (create_subscription(b, subscription_target_folders[b["title"]]) for b in subscribed_broadcasts)
+
+    def subscribed_broadcasts() -> Iterable[Subscription]:
+        for broadcast in broadcasts:
+            for subscription in subscriptions:
+                if matches_subscription(subscription, broadcast["title"]):
+                    yield create_subscription(broadcast, Path(subscription["targetFolder"]))
+                    break
+
+    return subscribed_broadcasts()
 
 
 def create_subscription(broadcast: dict, target_folder: Path) -> Subscription:

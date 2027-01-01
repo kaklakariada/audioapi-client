@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import audioapi_client.config
-from audioapi_client.api import DownloadTask, get_download_tasks
+from audioapi_client.api import DownloadTask, get_broadcasts, get_download_tasks
 from audioapi_client.config import base_folder, base_url, stream_base_url, subscriptions
 from audioapi_client.download import download
 
@@ -34,6 +34,18 @@ def init_argparse() -> argparse.ArgumentParser:
         help="Dry run: only check if new files are available but does not download them.",
     )
     return parser
+
+
+def list_broadcasts() -> None:
+    episode_counts: dict[str, int] = {}
+    for day in get_broadcasts(base_url):
+        for broadcast in day["broadcasts"]:
+            title = broadcast["title"]
+            episode_counts[title] = episode_counts.get(title, 0) + 1
+
+    for title, count in episode_counts.items():
+        episode_label = "episode" if count == 1 else "episodes"
+        print(f"{title}: {count} {episode_label}")
 
 
 def main() -> None:

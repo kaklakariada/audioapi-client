@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 download = "audioapi_client.main:main"
+list-broadcasts = "audioapi_client.main:list_broadcasts"
 
 [tool.poetry]
 packages = [{include = "audioapi_client"}]

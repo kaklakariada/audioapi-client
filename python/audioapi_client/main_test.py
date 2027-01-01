@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 
+import audioapi_client.main as main_module
 from audioapi_client.api import DownloadTask, Subscription
-from audioapi_client.main import already_exists
+from audioapi_client.main import already_exists, list_broadcasts
 
 
 @pytest.fixture
@@ -45,3 +46,28 @@ def test_already_exists_too_large(tmp_path: Path, subscription: Subscription):
     file = tmp_path / "stream"
     file.write_text("123456")
     assert not already_exists(DownloadTask(subscription=subscription, streamId="stream", url="url", size=5))
+
+
+def test_list_broadcasts(monkeypatch, capsys):
+    monkeypatch.setattr(
+        main_module,
+        "get_broadcasts",
+        lambda _: [
+            {
+                "broadcasts": [
+                    {"broadcastDay": "2025-01-01", "station": "station", "title": "Show A"},
+                    {"broadcastDay": "2025-01-01", "station": "station", "title": "Show B"},
+                ]
+            },
+            {
+                "broadcasts": [
+                    {"broadcastDay": "2025-01-02", "station": "station", "title": "Show A"},
+                    {"broadcastDay": "2025-01-02", "station": "station", "title": "Show A"},
+                ]
+            },
+        ],
+    )
+
+    list_broadcasts()
+
+    assert capsys.readouterr().out == "Show A: 3 episodes\nShow B: 1 episode\n"
