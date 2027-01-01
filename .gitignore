@@ -1,7 +1,3 @@
-/node/node_modules/
-/node/config.ts
-/node/dist
-
 /python/.venv/
 /python/audioapi_client/config.py
 /python/__pycache__/
