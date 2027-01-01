@@ -14,14 +14,29 @@ base_url = "<audio api baseUrl>"
 stream_base_url = "<stream base url>"
 subscriptions = [
     {"title": "<title1>", "targetFolder": f"{base_folder}/path1"},
-    {"title": "<title2>", "targetFolder": f"{base_folder}/path2"}
+    {"title": "<title2>", "targetFolder": f"{base_folder}/path2"},
+    {"titleRegex": r"<title3>\s*:?", "targetFolder": f"{base_folder}/path3"}
 ]
 ```
+
+Use `title` for exact matches or `titleRegex` for a regular expression matched against the full broadcast title.
 
 ### Run
 
 ```sh
 poetry run download
+```
+
+List all available broadcasts:
+
+```sh
+poetry run list-broadcasts
+```
+
+### Run Tests
+
+```sh
+poetry run pytest
 ```
 
 ### Run Type & Style Checker
