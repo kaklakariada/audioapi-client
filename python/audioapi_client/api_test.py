@@ -47,4 +47,4 @@ def test_title_regex_subscription_matches_multiple_broadcast_titles():
 
     assert [match.title for match in matches] == ["title3 :", "title3"]
     assert [match.targetFolder for match in matches] == [Path("path3"), Path("path3")]
-    assert find_missing_subscriptions(data, subscriptions) == [""]
+    assert find_missing_subscriptions(data, subscriptions) == []
